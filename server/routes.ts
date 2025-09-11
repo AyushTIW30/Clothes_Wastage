@@ -89,6 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const calculation = await storage.createCalculation({
         clothName: saveData.clothName,
+        clothColor: saveData.clothColor,
         totalMaterial: saveData.totalMaterial,
         doorLength: saveData.doorLength,
         windowLength: saveData.windowLength,
@@ -118,6 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ['Material Calculation Report'],
         [''],
         ['Cloth Name:', saveData.clothName],
+        ['Cloth Color:', saveData.clothColor],
         ['Total Material:', `${saveData.totalMaterial}m`],
         ['Door Length Requirement:', `${saveData.doorLength}m`],
         ['Window Length Requirement:', `${saveData.windowLength}m`],

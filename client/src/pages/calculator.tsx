@@ -27,6 +27,7 @@ export default function Calculator() {
     resolver: zodResolver(calculationInputSchema),
     defaultValues: {
       clothName: "",
+      clothColor: "",
       totalMaterial: 0,
       doorLength: 0,
       windowLength: 0,
@@ -64,7 +65,7 @@ export default function Calculator() {
     onSuccess: () => {
       toast({
         title: "Success",
-        description: "Combination saved to Excel file successfully!",
+        description: "Calculation saved successfully!",
       });
     },
     onError: (error: any) => {
@@ -134,6 +135,7 @@ export default function Calculator() {
     return {
       key: selectedCombination,
       clothName: formData.clothName,
+      clothColor: formData.clothColor,
       totalMaterial: formData.totalMaterial,
       doorLength: formData.doorLength,
       windowLength: formData.windowLength,
@@ -212,6 +214,24 @@ export default function Calculator() {
                             placeholder="Enter cloth type or name" 
                             {...field} 
                             data-testid="input-cloth-name"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="clothColor"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Cloth Color</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter cloth color" 
+                            {...field} 
+                            data-testid="input-cloth-color"
                           />
                         </FormControl>
                         <FormMessage />
@@ -346,11 +366,17 @@ export default function Calculator() {
             <CardContent>
               {/* Material Info */}
               <div className="bg-muted/50 rounded-lg p-4 mb-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
                   <div>
                     <span className="text-muted-foreground">Cloth Name:</span>
                     <span className="font-medium text-foreground ml-2" data-testid="text-result-cloth-name">
                       {formData.clothName}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Cloth Color:</span>
+                    <span className="font-medium text-foreground ml-2" data-testid="text-result-cloth-color">
+                      {formData.clothColor}
                     </span>
                   </div>
                   <div>
@@ -454,10 +480,10 @@ export default function Calculator() {
               onClick={handleSave}
               disabled={!selectedCombination || saveMutation.isPending}
               className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700"
-              data-testid="button-save-excel"
+              data-testid="button-save-calculation"
             >
               <Save className="h-4 w-4" />
-              {saveMutation.isPending ? "Saving..." : "Save to Excel"}
+              {saveMutation.isPending ? "Saving..." : "Save Calculation"}
             </Button>
             
             <Button 

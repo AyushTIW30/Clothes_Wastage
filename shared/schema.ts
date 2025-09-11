@@ -12,6 +12,7 @@ export const users = pgTable("users", {
 export const calculations = pgTable("calculations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   clothName: text("cloth_name").notNull(),
+  clothColor: text("cloth_color").notNull(),
   totalMaterial: real("total_material").notNull(),
   doorLength: real("door_length").notNull(),
   windowLength: real("window_length").notNull(),
@@ -35,6 +36,7 @@ export const insertCalculationSchema = createInsertSchema(calculations).omit({
 
 export const calculationInputSchema = z.object({
   clothName: z.string().min(1, "Cloth name is required"),
+  clothColor: z.string().min(1, "Cloth color is required"),
   totalMaterial: z.number().min(0.01, "Total material must be greater than 0"),
   doorLength: z.number().min(0.01, "Door length must be greater than 0"),
   windowLength: z.number().min(0.01, "Window length must be greater than 0"),
@@ -55,6 +57,7 @@ export const calculationResultsSchema = z.object({
 
 export const saveCalculationSchema = z.object({
   clothName: z.string(),
+  clothColor: z.string(),
   totalMaterial: z.number(),
   doorLength: z.number(),
   windowLength: z.number(),
