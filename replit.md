@@ -35,7 +35,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Database Schema
 - **Users Table**: Basic user authentication with username/password
-- **Calculations Table**: Stores fabric calculation results including material amounts, dimensions, selected combinations, and efficiency metrics
+- **Calculations Table**: Stores fabric calculation results including cloth name, cloth color, material amounts, dimensions, selected combinations, and efficiency metrics
 - **Primary Keys**: UUID generation with PostgreSQL's gen_random_uuid()
 - **Timestamps**: Automatic creation timestamp tracking
 
