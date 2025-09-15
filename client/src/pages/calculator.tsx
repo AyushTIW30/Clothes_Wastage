@@ -78,15 +78,15 @@ export default function Calculator() {
   });
 
   const downloadMutation = useMutation({
-    mutationFn: async (data: SaveCalculation) => {
-      const response = await apiRequest("POST", "/api/download-excel", data);
+    mutationFn: async () => {
+      const response = await apiRequest("GET", "/api/download-excel");
       const blob = await response.blob();
       
       // Create download link
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `material-calculation-${Date.now()}.xlsx`;
+      link.download = `all-calculations-${Date.now()}.xlsx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -155,10 +155,7 @@ export default function Calculator() {
   };
 
   const handleDownload = () => {
-    const data = getSelectedCombinationData();
-    if (data) {
-      downloadMutation.mutate(data);
-    }
+    downloadMutation.mutate();
   };
 
   const handleNewCalculation = () => {
@@ -474,39 +471,41 @@ export default function Calculator() {
         )}
 
         {/* Action Buttons */}
-        {results && (
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button 
-              onClick={handleSave}
-              disabled={!selectedCombination || saveMutation.isPending}
-              className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700"
-              data-testid="button-save-calculation"
-            >
-              <Save className="h-4 w-4" />
-              {saveMutation.isPending ? "Saving..." : "Save Calculation"}
-            </Button>
-            
-            <Button 
-              onClick={handleDownload}
-              disabled={!selectedCombination || downloadMutation.isPending}
-              className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700"
-              data-testid="button-download-excel"
-            >
-              <Download className="h-4 w-4" />
-              {downloadMutation.isPending ? "Downloading..." : "Download Excel"}
-            </Button>
-            
-            <Button 
-              variant="secondary"
-              onClick={handleNewCalculation}
-              className="flex items-center justify-center gap-2"
-              data-testid="button-new-calculation"
-            >
-              <Plus className="h-4 w-4" />
-              New Calculation
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-col sm:flex-row gap-3">
+          {results && (
+            <>
+              <Button 
+                onClick={handleSave}
+                disabled={!selectedCombination || saveMutation.isPending}
+                className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700"
+                data-testid="button-save-calculation"
+              >
+                <Save className="h-4 w-4" />
+                {saveMutation.isPending ? "Saving..." : "Save Calculation"}
+              </Button>
+              
+              <Button 
+                variant="secondary"
+                onClick={handleNewCalculation}
+                className="flex items-center justify-center gap-2"
+                data-testid="button-new-calculation"
+              >
+                <Plus className="h-4 w-4" />
+                New Calculation
+              </Button>
+            </>
+          )}
+          
+          <Button 
+            onClick={handleDownload}
+            disabled={downloadMutation.isPending}
+            className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700"
+            data-testid="button-download-excel"
+          >
+            <Download className="h-4 w-4" />
+            {downloadMutation.isPending ? "Downloading..." : "Download All Calculations"}
+          </Button>
+        </div>
       </main>
     </div>
   );

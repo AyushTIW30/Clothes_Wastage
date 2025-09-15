@@ -107,44 +107,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Download Excel endpoint
-  app.post("/api/download-excel", async (req, res) => {
+  app.get("/api/download-excel", async (req, res) => {
     try {
-      const saveData = saveCalculationSchema.parse(req.body);
+      // Get all saved calculations
+      const calculations = await storage.getAllCalculations();
       
       // Create Excel workbook
       const workbook = XLSX.utils.book_new();
       
-      // Create worksheet data
-      const worksheetData = [
-        ['Material Calculation Report'],
-        [''],
-        ['Cloth Name:', saveData.clothName],
-        ['Cloth Color:', saveData.clothColor],
-        ['Total Material:', `${saveData.totalMaterial}m`],
-        ['Door Length Requirement:', `${saveData.doorLength}m`],
-        ['Window Length Requirement:', `${saveData.windowLength}m`],
-        [''],
-        ['Selected Combination:', saveData.selectedCombination.replace('_', ' ').toUpperCase()],
-        [''],
-        ['Results:'],
-        ['Doors:', saveData.doors],
-        ['Windows:', saveData.windows],
-        ['Material Wastage:', `${saveData.wastage}m`],
-        ['Efficiency:', `${saveData.efficiency}%`],
-        [''],
-        ['Generated on:', new Date().toLocaleString()],
+      // Create table headers
+      const headers = [
+        'Date',
+        'Cloth Name',
+        'Cloth Color', 
+        'Total Material (m)',
+        'Door Length (m)',
+        'Window Length (m)',
+        'Selected Combination',
+        'Doors',
+        'Windows',
+        'Wastage (m)',
+        'Efficiency (%)'
       ];
+      
+      // Create worksheet data starting with headers
+      const worksheetData: any[][] = [headers];
+      
+      // Add each calculation as a row
+      calculations.forEach(calc => {
+        // Safely handle date formatting
+        const date = new Date(calc.createdAt as any);
+        const dateStr = isNaN(+date) ? '' : date.toLocaleDateString();
+        
+        worksheetData.push([
+          dateStr,
+          calc.clothName,
+          calc.clothColor,
+          calc.totalMaterial,
+          calc.doorLength,
+          calc.windowLength,
+          calc.selectedCombination.replace('_', ' ').toUpperCase(),
+          calc.doors,
+          calc.windows,
+          calc.wastage,
+          calc.efficiency
+        ]);
+      });
+      
+      // If no calculations, add a message
+      if (calculations.length === 0) {
+        worksheetData.push(['No calculations found']);
+      }
       
       const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
       
       // Set column widths
       worksheet['!cols'] = [
-        { wch: 25 },
-        { wch: 20 }
+        { wch: 12 }, // Date
+        { wch: 15 }, // Cloth Name
+        { wch: 12 }, // Cloth Color
+        { wch: 15 }, // Total Material
+        { wch: 12 }, // Door Length
+        { wch: 15 }, // Window Length
+        { wch: 18 }, // Selected Combination
+        { wch: 8 },  // Doors
+        { wch: 8 },  // Windows
+        { wch: 12 }, // Wastage
+        { wch: 12 }  // Efficiency
       ];
       
       // Add worksheet to workbook
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Calculation Results');
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'All Calculations');
       
       // Generate Excel buffer
       const excelBuffer = XLSX.write(workbook, { 
@@ -153,13 +186,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Set headers for file download
-      const fileName = `material-calculation-${Date.now()}.xlsx`;
+      const fileName = `all-calculations-${Date.now()}.xlsx`;
       res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       
       res.send(excelBuffer);
     } catch (error: any) {
-      res.status(400).json({ message: error.message });
+      res.status(500).json({ message: error.message });
     }
   });
 
