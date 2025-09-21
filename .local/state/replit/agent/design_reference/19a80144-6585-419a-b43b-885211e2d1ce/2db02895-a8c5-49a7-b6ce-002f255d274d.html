@@ -1,0 +1,541 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Door & Window Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 0.75rem;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        
+        * {
+            font-family: var(--font-sans);
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 text-foreground">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white/80 backdrop-blur-sm border-b border-border sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-calculator text-primary-foreground text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-semibold text-foreground">Door & Window Calculator</h1>
+                        <p class="text-sm text-muted-foreground">Optimize your material combinations</p>
+                    </div>
+                </div>
+                <button class="text-muted-foreground hover:text-foreground transition-colors">
+                    <i class="fas fa-question-circle text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="grid lg:grid-cols-5 gap-8">
+            <!-- @COMPONENT: InputForm -->
+            <div class="lg:col-span-2">
+                <div class="bg-card rounded-lg border border-border shadow-sm p-6 sticky top-24">
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fas fa-sliders-h text-primary"></i>
+                        <h2 class="text-lg font-semibold text-card-foreground">Input Parameters</h2>
+                    </div>
+                    
+                    <form class="space-y-6" data-implementation="Form validation and calculation logic">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="total" class="block text-sm font-medium text-card-foreground mb-2">
+                                    Total Budget/Material <span class="text-destructive">*</span>
+                                </label>
+                                <div class="relative">
+                                    <i class="fas fa-dollar-sign absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm"></i>
+                                    <input 
+                                        type="number" 
+                                        id="total"
+                                        name="total"
+                                        step="0.01"
+                                        placeholder="1000.00"
+                                        class="w-full pl-10 pr-4 py-3 border border-input rounded-md bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
+                                        data-bind="formData.total"
+                                        data-mock="true"
+                                    />
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="door" class="block text-sm font-medium text-card-foreground mb-2">
+                                    Door Cost per Unit <span class="text-destructive">*</span>
+                                </label>
+                                <div class="relative">
+                                    <i class="fas fa-door-open absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm"></i>
+                                    <input 
+                                        type="number" 
+                                        id="door"
+                                        name="door"
+                                        step="0.01"
+                                        placeholder="150.00"
+                                        class="w-full pl-10 pr-4 py-3 border border-input rounded-md bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
+                                        data-bind="formData.door"
+                                        data-mock="true"
+                                    />
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="window" class="block text-sm font-medium text-card-foreground mb-2">
+                                    Window Cost per Unit <span class="text-destructive">*</span>
+                                </label>
+                                <div class="relative">
+                                    <i class="fas fa-th-large absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm"></i>
+                                    <input 
+                                        type="number" 
+                                        id="window"
+                                        name="window"
+                                        step="0.01"
+                                        placeholder="75.00"
+                                        class="w-full pl-10 pr-4 py-3 border border-input rounded-md bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
+                                        data-bind="formData.window"
+                                        data-mock="true"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            class="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            data-event="click:calculateCombinations"
+                        >
+                            <i class="fas fa-calculator mr-2"></i>
+                            Calculate Combinations
+                        </button>
+                    </form>
+                    
+                    <!-- Quick Examples -->
+                    <div class="mt-6 p-4 bg-muted rounded-md">
+                        <p class="text-sm font-medium text-muted-foreground mb-2">Quick Examples:</p>
+                        <div class="space-y-1">
+                            <button class="text-xs text-primary hover:text-primary/80 block" data-event="click:setExample" data-example="1">
+                                Budget: $1000, Door: $150, Window: $75
+                            </button>
+                            <button class="text-xs text-primary hover:text-primary/80 block" data-event="click:setExample" data-example="2">
+                                Budget: $2500, Door: $200, Window: $100
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: InputForm -->
+            
+            <!-- @COMPONENT: ResultsDisplay -->
+            <div class="lg:col-span-3">
+                <div class="space-y-6">
+                    <!-- Results Header -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-chart-bar text-primary"></i>
+                            <h2 class="text-lg font-semibold text-foreground">Calculation Results</h2>
+                        </div>
+                        <div class="text-sm text-muted-foreground" data-bind="lastCalculated">
+                            <!-- Last calculated: 2 minutes ago -->
+                        </div>
+                    </div>
+                    
+                    <!-- @STATE: calculationResults:object = null, selectedCombination:string = null -->
+                    <!-- Results will be shown here after calculation -->
+                    <div id="results-container" class="space-y-4" data-implementation="Show/hide based on calculation state">
+                        
+                        <!-- @MAP: combinations.map(combination => ( -->
+                        <!-- Only Doors Option -->
+                        <div class="bg-card rounded-lg border border-border shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-door-open text-blue-600"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-card-foreground" data-bind="combination.type">Only Doors</h3>
+                                            <p class="text-sm text-muted-foreground">Maximize door quantity</p>
+                                        </div>
+                                    </div>
+                                    <input 
+                                        type="radio" 
+                                        name="selected-combination" 
+                                        value="only_doors"
+                                        class="w-5 h-5 text-primary focus:ring-ring"
+                                        data-event="change:selectCombination"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-4 mb-4">
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.doors" data-mock="true">6</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Doors</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.windows" data-mock="true">0</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Windows</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-orange-50 rounded-md">
+                                        <div class="text-2xl font-bold text-orange-600" data-bind="combination.wastage" data-mock="true">$100</div>
+                                        <div class="text-xs text-orange-600 uppercase tracking-wider">Wastage</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-muted-foreground">Efficiency:</span>
+                                    <span class="font-medium text-card-foreground" data-bind="combination.efficiency" data-mock="true">90%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Only Windows Option -->
+                        <div class="bg-card rounded-lg border border-border shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-th-large text-green-600"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-card-foreground" data-bind="combination.type">Only Windows</h3>
+                                            <p class="text-sm text-muted-foreground">Maximize window quantity</p>
+                                        </div>
+                                    </div>
+                                    <input 
+                                        type="radio" 
+                                        name="selected-combination" 
+                                        value="only_windows"
+                                        class="w-5 h-5 text-primary focus:ring-ring"
+                                        data-event="change:selectCombination"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-4 mb-4">
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.doors" data-mock="true">0</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Doors</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.windows" data-mock="true">13</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Windows</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-orange-50 rounded-md">
+                                        <div class="text-2xl font-bold text-orange-600" data-bind="combination.wastage" data-mock="true">$25</div>
+                                        <div class="text-xs text-orange-600 uppercase tracking-wider">Wastage</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-muted-foreground">Efficiency:</span>
+                                    <span class="font-medium text-card-foreground" data-bind="combination.efficiency" data-mock="true">97.5%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Combo Option (Recommended) -->
+                        <div class="bg-card rounded-lg border-2 border-primary shadow-sm overflow-hidden hover:shadow-md transition-shadow relative">
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-full">
+                                    Recommended
+                                </span>
+                            </div>
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-layer-group text-primary-foreground"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-card-foreground" data-bind="combination.type">Combo (More Doors)</h3>
+                                            <p class="text-sm text-muted-foreground">Optimized balance with minimum wastage</p>
+                                        </div>
+                                    </div>
+                                    <input 
+                                        type="radio" 
+                                        name="selected-combination" 
+                                        value="combo"
+                                        class="w-5 h-5 text-primary focus:ring-ring"
+                                        checked
+                                        data-event="change:selectCombination"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div class="grid grid-cols-3 gap-4 mb-4">
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.doors" data-mock="true">4</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Doors</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-secondary rounded-md">
+                                        <div class="text-2xl font-bold text-secondary-foreground" data-bind="combination.windows" data-mock="true">5</div>
+                                        <div class="text-xs text-muted-foreground uppercase tracking-wider">Windows</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-green-50 rounded-md">
+                                        <div class="text-2xl font-bold text-green-600" data-bind="combination.wastage" data-mock="true">$25</div>
+                                        <div class="text-xs text-green-600 uppercase tracking-wider">Wastage</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-muted-foreground">Efficiency:</span>
+                                    <span class="font-medium text-primary" data-bind="combination.efficiency" data-mock="true">97.5%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="bg-card rounded-lg border border-border shadow-sm p-6" data-implementation="Show only when combination is selected">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-card-foreground">Selected Combination</h3>
+                            <div class="text-sm text-muted-foreground">
+                                <i class="fas fa-check-circle text-primary mr-1"></i>
+                                <span data-bind="selectedCombination.type" data-mock="true">Combo (More Doors)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button 
+                                class="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                data-event="click:saveCombination"
+                                data-implementation="Save to system database"
+                            >
+                                <i class="fas fa-save mr-2"></i>
+                                Save to System
+                            </button>
+                            
+                            <button 
+                                class="flex-1 bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                data-event="click:downloadCombination"
+                                data-implementation="Generate and download JSON/CSV file"
+                            >
+                                <i class="fas fa-download mr-2"></i>
+                                Download File
+                            </button>
+                            
+                            <button 
+                                class="bg-muted hover:bg-muted/80 text-muted-foreground font-medium py-3 px-4 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                data-event="click:shareCombination"
+                                data-implementation="Copy link to clipboard or show share modal"
+                            >
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Summary -->
+                        <div class="mt-6 p-4 bg-muted rounded-md">
+                            <h4 class="font-medium text-muted-foreground mb-2">Summary</h4>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Total Budget:</span>
+                                    <span class="font-medium" data-bind="formData.total" data-mock="true">$1,000.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Material Used:</span>
+                                    <span class="font-medium" data-bind="selectedCombination.used" data-mock="true">$975.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Total Items:</span>
+                                    <span class="font-medium" data-bind="selectedCombination.totalItems" data-mock="true">9 pieces</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Efficiency:</span>
+                                    <span class="font-medium text-primary" data-bind="selectedCombination.efficiency" data-mock="true">97.5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ResultsDisplay -->
+        </div>
+    </main>
+
+    <!-- @COMPONENT: DownloadModal -->
+    <div id="download-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50" data-implementation="Show/hide modal based on download action">
+        <div class="bg-card rounded-lg border border-border shadow-xl max-w-md w-full mx-4 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-card-foreground">Download Options</h3>
+                <button class="text-muted-foreground hover:text-foreground" data-event="click:closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-3">
+                <button 
+                    class="w-full text-left p-3 rounded-md border border-border hover:bg-secondary transition-colors"
+                    data-event="click:downloadJSON"
+                >
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file-code text-blue-500"></i>
+                        <div>
+                            <div class="font-medium">JSON Format</div>
+                            <div class="text-sm text-muted-foreground">Machine-readable data format</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button 
+                    class="w-full text-left p-3 rounded-md border border-border hover:bg-secondary transition-colors"
+                    data-event="click:downloadCSV"
+                >
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file-csv text-green-500"></i>
+                        <div>
+                            <div class="font-medium">CSV Format</div>
+                            <div class="text-sm text-muted-foreground">Spreadsheet-compatible format</div>
+                        </div>
+                    </div>
+                </button>
+                
+                <button 
+                    class="w-full text-left p-3 rounded-md border border-border hover:bg-secondary transition-colors"
+                    data-event="click:downloadPDF"
+                >
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file-pdf text-red-500"></i>
+                        <div>
+                            <div class="font-medium">PDF Report</div>
+                            <div class="text-sm text-muted-foreground">Formatted calculation report</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DownloadModal -->
+
+    <script>
+        (function() {
+            // TODO: Implement calculation logic based on the provided Python code
+            // TODO: Implement form validation
+            // TODO: Implement file download functionality
+            // TODO: Implement system save functionality
+            // TODO: Implement modal interactions
+            
+            // Mock data for demonstration - replace with actual calculation logic
+            const mockResults = {
+                only_doors: {
+                    type: 'Only Doors',
+                    doors: 6,
+                    windows: 0,
+                    wastage: 100,
+                    efficiency: 90
+                },
+                only_windows: {
+                    type: 'Only Windows',
+                    doors: 0,
+                    windows: 13,
+                    wastage: 25,
+                    efficiency: 97.5
+                },
+                combo: {
+                    type: 'Combo (More Doors)',
+                    doors: 4,
+                    windows: 5,
+                    wastage: 25,
+                    efficiency: 97.5
+                }
+            };
+            
+            // Basic form interaction handlers would go here
+            // Event listeners for form submission, radio button changes, etc.
+            
+        })();
+    </script>
+</body>
+</html>

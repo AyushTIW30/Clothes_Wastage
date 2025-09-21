@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Combination Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 47.4% 11.2%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 47.4% 11.2%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 0.75rem;
+        }
+        
+        .toast {
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .fade-out {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background font-sans">
+    <!-- Header -->
+    <header class="bg-card border-b border-border shadow-sm">
+        <div class="max-w-4xl mx-auto px-6 py-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary text-primary-foreground p-2 rounded-lg">
+                    <i class="fas fa-calculator text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-foreground">Material Combination Calculator</h1>
+                    <p class="text-muted-foreground text-sm">Calculate optimal door and window combinations from your material</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-6 py-8">
+        <!-- Input Form -->
+        <!-- @COMPONENT: MaterialCalculatorForm [handles user input and calculation trigger] -->
+        <div class="bg-card rounded-lg shadow-sm border border-border p-6 mb-8">
+            <div class="flex items-center gap-2 mb-6">
+                <i class="fas fa-edit text-primary"></i>
+                <h2 class="text-xl font-semibold text-foreground">Material Details</h2>
+            </div>
+            
+            <form id="calculatorForm" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="clothName" class="text-sm font-medium text-foreground">Cloth Name</label>
+                        <input 
+                            type="text" 
+                            id="clothName" 
+                            name="clothName"
+                            placeholder="Enter cloth type or name"
+                            class="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
+                            required
+                        />
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label for="totalMaterial" class="text-sm font-medium text-foreground">Total Material Length</label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="totalMaterial" 
+                                name="totalMaterial"
+                                placeholder="100"
+                                min="0.01"
+                                step="0.01"
+                                class="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
+                                required
+                            />
+                            <span class="absolute right-3 top-2 text-muted-foreground text-sm">meters</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label for="doorLength" class="text-sm font-medium text-foreground">Door Length Requirement</label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="doorLength" 
+                                name="doorLength"
+                                placeholder="2.5"
+                                min="0.01"
+                                step="0.01"
+                                class="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
+                                required
+                            />
+                            <span class="absolute right-3 top-2 text-muted-foreground text-sm">meters</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label for="windowLength" class="text-sm font-medium text-foreground">Window Length Requirement</label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="windowLength" 
+                                name="windowLength"
+                                placeholder="1.5"
+                                min="0.01"
+                                step="0.01"
+                                class="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors"
+                                required
+                            />
+                            <span class="absolute right-3 top-2 text-muted-foreground text-sm">meters</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3 pt-4">
+                    <button 
+                        type="submit" 
+                        id="calculateBtn"
+                        class="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-md font-medium hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors"
+                    >
+                        <i class="fas fa-calculator"></i>
+                        Calculate Combinations
+                    </button>
+                    
+                    <button 
+                        type="button" 
+                        id="resetBtn"
+                        class="flex items-center gap-2 bg-secondary text-secondary-foreground px-6 py-2.5 rounded-md font-medium hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors"
+                    >
+                        <i class="fas fa-redo"></i>
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+        <!-- @END_COMPONENT: MaterialCalculatorForm -->
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-card rounded-lg shadow-sm border border-border p-8 mb-8">
+            <div class="flex items-center justify-center gap-3">
+                <div class="loading-spinner w-5 h-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                <span class="text-foreground">Calculating combinations...</span>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <!-- @COMPONENT: CalculationResults [displays calculated combinations with selection] -->
+        <div id="resultsSection" class="hidden bg-card rounded-lg shadow-sm border border-border p-6 mb-8">
+            <div class="flex items-center gap-2 mb-6">
+                <i class="fas fa-chart-bar text-primary"></i>
+                <h2 class="text-xl font-semibold text-foreground">Calculation Results</h2>
+            </div>
+            
+            <!-- Material Info -->
+            <div class="bg-muted/50 rounded-lg p-4 mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div>
+                        <span class="text-muted-foreground">Cloth Name:</span>
+                        <span id="resultClothName" class="font-medium text-foreground ml-2" data-bind="form.clothName">Cotton Fabric</span>
+                    </div>
+                    <div>
+                        <span class="text-muted-foreground">Total Material:</span>
+                        <span id="resultTotalMaterial" class="font-medium text-foreground ml-2" data-bind="form.totalMaterial">100m</span>
+                    </div>
+                    <div>
+                        <span class="text-muted-foreground">Door Length:</span>
+                        <span id="resultDoorLength" class="font-medium text-foreground ml-2" data-bind="form.doorLength">2.5m</span>
+                    </div>
+                    <div>
+                        <span class="text-muted-foreground">Window Length:</span>
+                        <span id="resultWindowLength" class="font-medium text-foreground ml-2" data-bind="form.windowLength">1.5m</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-border">
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Select</th>
+                            <th class="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Combination Type</th>
+                            <th class="text-center py-3 px-2 text-sm font-medium text-muted-foreground">Doors</th>
+                            <th class="text-center py-3 px-2 text-sm font-medium text-muted-foreground">Windows</th>
+                            <th class="text-center py-3 px-2 text-sm font-medium text-muted-foreground">Material Wastage</th>
+                            <th class="text-center py-3 px-2 text-sm font-medium text-muted-foreground">Efficiency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody" data-mock="true">
+                        <!-- @MAP: calculationResults.map(result => ( -->
+                        <tr class="border-b border-border hover:bg-muted/30 transition-colors">
+                            <td class="py-4 px-2">
+                                <input 
+                                    type="radio" 
+                                    name="selectedCombination" 
+                                    value="only_doors"
+                                    class="w-4 h-4 text-primary border-border focus:ring-primary focus:ring-2"
+                                    data-event="change:handleCombinationSelection"
+                                />
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-door-open text-primary"></i>
+                                    <span class="font-medium text-foreground" data-bind="result.type">Only Doors</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-door-open text-xs"></i>
+                                    <span data-bind="result.doors">40</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-window-maximize text-xs"></i>
+                                    <span data-bind="result.windows">0</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-orange-600 font-medium" data-bind="result.wastage">0.00m</span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-green-600 font-medium">100%</span>
+                            </td>
+                        </tr>
+                        
+                        <tr class="border-b border-border hover:bg-muted/30 transition-colors">
+                            <td class="py-4 px-2">
+                                <input 
+                                    type="radio" 
+                                    name="selectedCombination" 
+                                    value="only_windows"
+                                    class="w-4 h-4 text-primary border-border focus:ring-primary focus:ring-2"
+                                />
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-window-maximize text-primary"></i>
+                                    <span class="font-medium text-foreground">Only Windows</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-door-open text-xs"></i>
+                                    <span>0</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-green-50 text-green-700 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-window-maximize text-xs"></i>
+                                    <span>66</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-orange-600 font-medium">1.00m</span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-green-600 font-medium">99%</span>
+                            </td>
+                        </tr>
+                        
+                        <tr class="hover:bg-muted/30 transition-colors">
+                            <td class="py-4 px-2">
+                                <input 
+                                    type="radio" 
+                                    name="selectedCombination" 
+                                    value="combo"
+                                    class="w-4 h-4 text-primary border-border focus:ring-primary focus:ring-2"
+                                    checked
+                                />
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-layer-group text-primary"></i>
+                                    <span class="font-medium text-foreground">Combo</span>
+                                    <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-medium">Recommended</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-door-open text-xs"></i>
+                                    <span>25</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="inline-flex items-center gap-1 bg-green-50 text-green-700 px-2 py-1 rounded-full text-sm font-medium">
+                                    <i class="fas fa-window-maximize text-xs"></i>
+                                    <span>16</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-orange-600 font-medium">1.50m</span>
+                            </td>
+                            <td class="py-4 px-2 text-center">
+                                <span class="text-green-600 font-medium">98.5%</span>
+                            </td>
+                        </tr>
+                        <!-- @END_MAP )) -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CalculationResults -->
+
+        <!-- Action Buttons -->
+        <div id="actionSection" class="hidden flex flex-col sm:flex-row gap-3">
+            <button 
+                id="saveBtn"
+                disabled
+                class="flex items-center justify-center gap-2 bg-green-600 text-white px-6 py-3 rounded-md font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                data-event="click:handleSaveToExcel"
+                data-implementation="Should generate and save Excel file with selected combination"
+            >
+                <i class="fas fa-save"></i>
+                Save to Excel
+            </button>
+            
+            <button 
+                id="downloadBtn"
+                disabled
+                class="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-md font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                data-event="click:handleDownloadExcel"
+                data-implementation="Should trigger Excel file download"
+            >
+                <i class="fas fa-download"></i>
+                Download Excel
+            </button>
+            
+            <button 
+                id="newCalculationBtn"
+                class="flex items-center justify-center gap-2 bg-secondary text-secondary-foreground px-6 py-3 rounded-md font-medium hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors"
+                data-event="click:handleNewCalculation"
+            >
+                <i class="fas fa-plus"></i>
+                New Calculation
+            </button>
+        </div>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Toast notifications will be dynamically inserted here -->
+    </div>
+
+    <script>
+        (() => {
+            // @STATE: calculationResults:array = []
+            // @STATE: selectedCombination:string = null
+            // @STATE: isCalculating:boolean = false
+            
+            let calculationResults = [];
+            let selectedCombination = null;
+            
+            // DOM Elements
+            const form = document.getElementById('calculatorForm');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const loadingState = document.getElementById('loadingState');
+            const resultsSection = document.getElementById('resultsSection');
+            const actionSection = document.getElementById('actionSection');
+            const saveBtn = document.getElementById('saveBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const newCalculationBtn = document.getElementById('newCalculationBtn');
+            const resultsTableBody = document.getElementById('resultsTableBody');
+            const toastContainer = document.getElementById('toastContainer');
+            
+            // @FUNCTIONALITY: This calculator implements the combination calculation logic
+            function calculateCombinations(total, door, window) {
+                const combinations = {};
+                
+                // Only Doors
+                const doorsOnly = Math.floor(total / door);
+                const wastageDoors = total - (doorsOnly * door);
+                combinations.only_doors = {
+                    type: 'Only Doors',
+                    doors: doorsOnly,
+                    windows: 0,
+                    wastage: Math.round(wastageDoors * 100) / 100
+                };
+                
+                // Only Windows
+                const windowsOnly = Math.floor(total / window);
+                const wastageWindows = total - (windowsOnly * window);
+                combinations.only_windows = {
+                    type: 'Only Windows',
+                    doors: 0,
+                    windows: windowsOnly,
+                    wastage: Math.round(wastageWindows * 100) / 100
+                };
+                
+                // Combo (more doors than windows)
+                const maxDoors = Math.floor(total / door);
+                let bestCombo = { doors: 0, windows: 0, wastage: total };
+                
+                for (let d = maxDoors; d >= 0; d--) {
+                    const remaining = total - (d * door);
+                    const w = Math.floor(remaining / window);
+                    const wastage = remaining - (w * window);
+                    
+                    if (d >= w && wastage < bestCombo.wastage) {
+                        bestCombo = {
+                            doors: d,
+                            windows: w,
+                            wastage: Math.round(wastage * 100) / 100
+                        };
+                    }
+                }
+                
+                combinations.combo = {
+                    type: 'Combo',
+                    doors: bestCombo.doors,
+                    windows: bestCombo.windows,
+                    wastage: bestCombo.wastage
+                };
+                
+                return combinations;
+            }
+            
+            function calculateEfficiency(usedMaterial, totalMaterial) {
+                return Math.round(((totalMaterial - usedMaterial) / totalMaterial) * 10000) / 100;
+            }
+            
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast flex items-center gap-3 p-4 rounded-lg shadow-lg border max-w-sm ${
+                    type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
+                    type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
+                    'bg-blue-50 border-blue-200 text-blue-800'
+                }`;
+                
+                const icon = type === 'success' ? 'fa-check-circle' : 
+                           type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+                           
+                toast.innerHTML = `
+                    <i class="fas ${icon}"></i>
+                    <span class="font-medium">${message}</span>
+                    <button class="ml-auto text-current hover:bg-black/10 rounded p-1" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times text-sm"></i>
+                    </button>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.classList.add('fade-out');
+                        setTimeout(() => toast.remove(), 300);
+                    }
+                }, 5000);
+            }
+            
+            function updateResultsDisplay(results, formData) {
+                // Update material info
+                document.getElementById('resultClothName').textContent = formData.clothName;
+                document.getElementById('resultTotalMaterial').textContent = `${formData.totalMaterial}m`;
+                document.getElementById('resultDoorLength').textContent = `${formData.doorLength}m`;
+                document.getElementById('resultWindowLength').textContent = `${formData.windowLength}m`;
+                
+                // Update results table
+                const tbody = document.getElementById('resultsTableBody');
+                tbody.innerHTML = '';
+                
+                Object.entries(results).forEach(([key, result], index) => {
+                    const efficiency = calculateEfficiency(result.wastage, formData.totalMaterial);
+                    const isRecommended = key === 'combo';
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-border hover:bg-muted/30 transition-colors';
+                    row.innerHTML = `
+                        <td class="py-4 px-2">
+                            <input 
+                                type="radio" 
+                                name="selectedCombination" 
+                                value="${key}"
+                                ${index === 2 ? 'checked' : ''}
+                                class="w-4 h-4 text-primary border-border focus:ring-primary focus:ring-2"
+                            />
+                        </td>
+                        <td class="py-4 px-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fas ${key === 'only_doors' ? 'fa-door-open' : key === 'only_windows' ? 'fa-window-maximize' : 'fa-layer-group'} text-primary"></i>
+                                <span class="font-medium text-foreground">${result.type}</span>
+                                ${isRecommended ? '<span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-medium">Recommended</span>' : ''}
+                            </div>
+                        </td>
+                        <td class="py-4 px-2 text-center">
+                            <span class="inline-flex items-center gap-1 ${result.doors > 0 ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'} px-2 py-1 rounded-full text-sm font-medium">
+                                <i class="fas fa-door-open text-xs"></i>
+                                <span>${result.doors}</span>
+                            </span>
+                        </td>
+                        <td class="py-4 px-2 text-center">
+                            <span class="inline-flex items-center gap-1 ${result.windows > 0 ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'} px-2 py-1 rounded-full text-sm font-medium">
+                                <i class="fas fa-window-maximize text-xs"></i>
+                                <span>${result.windows}</span>
+                            </span>
+                        </td>
+                        <td class="py-4 px-2 text-center">
+                            <span class="text-orange-600 font-medium">${result.wastage}m</span>
+                        </td>
+                        <td class="py-4 px-2 text-center">
+                            <span class="text-green-600 font-medium">${efficiency}%</span>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Add event listeners to radio buttons
+                const radioButtons = tbody.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', handleCombinationSelection);
+                });
+                
+                // Set default selection
+                selectedCombination = 'combo';
+                updateActionButtons();
+            }
+            
+            function handleCombinationSelection(event) {
+                selectedCombination = event.target.value;
+                updateActionButtons();
+                showToast(`Selected ${calculationResults[selectedCombination].type} combination`, 'info');
+            }
+            
+            function updateActionButtons() {
+                const hasSelection = selectedCombination !== null;
+                saveBtn.disabled = !hasSelection;
+                downloadBtn.disabled = !hasSelection;
+            }
+            
+            // Form submission
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = {
+                    clothName: document.getElementById('clothName').value.trim(),
+                    totalMaterial: parseFloat(document.getElementById('totalMaterial').value),
+                    doorLength: parseFloat(document.getElementById('doorLength').value),
+                    windowLength: parseFloat(document.getElementById('windowLength').value)
+                };
+                
+                // Validation
+                if (!formData.clothName) {
+                    showToast('Please enter a cloth name', 'error');
+                    return;
+                }
+                
+                if (formData.totalMaterial <= 0 || formData.doorLength <= 0 || formData.windowLength <= 0) {
+                    showToast('All measurements must be greater than 0', 'error');
+                    return;
+                }
+                
+                // Show loading
+                loadingState.classList.remove('hidden');
+                resultsSection.classList.add('hidden');
+                actionSection.classList.add('hidden');
+                
+                // Simulate calculation delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Calculate combinations
+                calculationResults = calculateCombinations(
+                    formData.totalMaterial, 
+                    formData.doorLength, 
+                    formData.windowLength
+                );
+                
+                // Hide loading and show results
+                loadingState.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                actionSection.classList.remove('hidden');
+                
+                // Update display
+                updateResultsDisplay(calculationResults, formData);
+                
+                showToast('Calculations completed successfully!');
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                form.reset();
+                resultsSection.classList.add('hidden');
+                actionSection.classList.add('hidden');
+                calculationResults = [];
+                selectedCombination = null;
+                showToast('Form has been reset', 'info');
+            });
+            
+            // Save to Excel
+            saveBtn.addEventListener('click', () => {
+                if (!selectedCombination) return;
+                
+                // TODO: Implement Excel file generation and save functionality
+                const selected = calculationResults[selectedCombination];
+                console.log('Saving to Excel:', selected);
+                showToast('Combination saved to Excel file successfully!');
+            });
+            
+            // Download Excel
+            downloadBtn.addEventListener('click', () => {
+                if (!selectedCombination) return;
+                
+                // TODO: Implement Excel file download functionality
+                const selected = calculationResults[selectedCombination];
+                console.log('Downloading Excel:', selected);
+                showToast('Excel file download started!');
+            });
+            
+            // New Calculation
+            newCalculationBtn.addEventListener('click', () => {
+                form.reset();
+                resultsSection.classList.add('hidden');
+                actionSection.classList.add('hidden');
+                calculationResults = [];
+                selectedCombination = null;
+                document.getElementById('clothName').focus();
+                showToast('Ready for new calculation', 'info');
+            });
+        })();
+    </script>
+</body>
+</html>
